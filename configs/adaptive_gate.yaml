@@ -1,0 +1,92 @@
+# ============================================================
+# 阶段三: 自适应门控模型配置
+# ============================================================
+# 在基线模型基础上引入 LeAP-inspired 自适应门控:
+#   - 时空特征分组 (时间片段 × 关节分组)
+#   - 可学习置换门控 (自动识别重要时空区域)
+#   - 自适应正则 (置换散度加权)
+
+# ---- 数据 ----
+data:
+  processed_dir: "data/processed"
+  metadata_path: "data/processed/metadata.csv"
+  splits_dir: "data/splits"
+  target_frames: 1800
+  num_joints: 22
+  in_channels: 3
+  tasks:
+    - "肺活量"
+    - "50米跑"
+    - "立定跳远"
+    - "坐位体前屈"
+    - "800米跑"
+    - "1000米跑"
+    - "仰卧起坐"
+    - "引体向上"
+  normalize_labels: true
+
+# ---- 数据增强 ----
+augmentation:
+  rotation_deg: 10
+  scale_range: [0.9, 1.1]
+  time_mask_max: 50
+  joint_mask_prob: 0.05
+  noise_std: 0.01
+
+# ---- 模型 ----
+model:
+  encoder:
+    in_channels: 3
+    embed_dim: 64
+    latent_dim: 256
+    temporal_stride: 6
+    num_temporal_layers: 3
+    num_spatial_layers: 2
+    temporal_kernel_size: 5
+    dropout: 0.1
+
+  gate:
+    n_time_groups: 6        # 时间分段数 (T'=300 → 每组50帧)
+    # 关节分组: upper_body(0-11), core(12-15), lower_body(16-21)
+    joint_groups:
+      upper_body: [0,1,2,3,4,5,6,7,8,9,10,11]
+      core: [12,13,14,15]
+      lower_body: [16,17,18,19,20,21]
+    temperature: 5.0         # sigmoid 温度 (越高越陡)
+    alpha: 0.01              # 门控稀疏强度
+    ema_momentum: 0.99       # 置换散度 EMA 平滑系数
+
+  regressor:
+    latent_dim: 256
+    hidden_dim: 256
+    num_shared_layers: 2
+    use_uncertainty: false
+    dropout: 0.1
+
+# ---- 训练 ----
+training:
+  epochs: 100
+  batch_size: 16
+  lr: 0.0003
+  weight_decay: 0.01
+  grad_clip: 1.0
+  use_amp: false
+  early_stop_patience: 20
+  log_interval: 1
+  save_freq: 10
+  num_workers: 2
+
+  lr_schedule:
+    warmup_epochs: 3
+    warmup_start_factor: 0.1
+    min_lr: 1.0e-6
+
+  # 门控正则化权重 (总损失 = L_mse + λ_gate * L_gate)
+  gate_loss_weight: 0.01
+
+# ---- 实验管理 ----
+experiment:
+  name: "adaptive_gate"
+  seed: 42
+  output_dir: "outputs/adaptive_gate"
+  notes: "阶段三自适应门控: LeAP-inspired 时空特征选择"

@@ -1,0 +1,27 @@
+# ============================================================
+# 基于跳绳骨架的运动能力评估模型 — Python 依赖
+# ============================================================
+# 安装: pip install -r requirements.txt
+# 推荐使用 conda 环境: conda create -n jump_analyze python=3.9
+#                       conda activate jump_analyze
+#                       pip install -r requirements.txt
+
+# ---- 核心深度学习框架 ----
+torch>=2.0.0                  # PyTorch (CUDA 版本见 https://pytorch.org)
+
+# ---- 数据处理 ----
+numpy>=1.21.0
+pandas>=1.3.0
+scipy>=1.7.0                  # 信号处理 (伪标签计算: detrend, find_peaks, savgol_filter)
+pyyaml>=6.0                   # YAML 配置文件解析
+
+# ---- 可视化与分析 (仅 analyze_results.py 需要) ----
+matplotlib>=3.5.0
+
+# ---- 可选 ----
+# tensorboard>=2.10.0         # 训练日志可视化 (已随 torch 安装)
+# scikit-learn>=1.0.0         # 如需要 StratifiedKFold 等额外功能
+
+# ---- 开发工具 (可选) ----
+# jupyter>=1.0.0
+# ipykernel>=6.0.0

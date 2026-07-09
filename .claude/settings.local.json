@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(conda env *)",
+      "Bash(pip list *)",
+      "Bash(conda run *)",
+      "Bash(/c/Users/Jimmy/.conda/envs/jump_analyze/python.exe -c \"import pandas as pd; [print\\(f'{enc}: OK'\\) or print\\(pd.read_csv\\('data/raw/体测结果1.CSV', encoding=enc\\).columns.tolist\\(\\)\\) for enc in ['utf-8','gbk','gb2312','gb18030'] if not \\(lambda: pd.read_csv\\('data/raw/体测结果1.CSV', encoding=enc\\)\\)\\(\\)]\")",
+      "Bash(/c/ProgramData/miniconda3/python.exe *)",
+      "Bash(/c/Users/Jimmy/AppData/Local/Programs/Python/Python311/python.exe *)",
+      "Bash(/c/Users/Jimmy/.conda/envs/jump_analyze/python.exe *)",
+      "Bash(KMP_DUPLICATE_LIB_OK=TRUE /c/Users/Jimmy/.conda/envs/jump_analyze/python.exe -c ' *)",
+      "Bash(KMP_DUPLICATE_LIB_OK=TRUE /c/Users/Jimmy/.conda/envs/jump_analyze/python.exe scripts/train_soft_prior.py --epochs 100)",
+      "Bash(KMP_DUPLICATE_LIB_OK=TRUE /c/Users/Jimmy/.conda/envs/jump_analyze/python.exe scripts/train_adaptive_gate.py --epochs 100)",
+      "Bash(KMP_DUPLICATE_LIB_OK=TRUE /c/Users/Jimmy/.conda/envs/jump_analyze/python.exe scripts/train_fused.py --epochs 100)",
+      "Bash(KMP_DUPLICATE_LIB_OK=TRUE /c/Users/Jimmy/.conda/envs/jump_analyze/python.exe scripts/analyze_results.py)",
+      "Bash(KMP_DUPLICATE_LIB_OK=TRUE /c/Users/Jimmy/.conda/envs/jump_analyze/python.exe scripts/analyze_results.py --fused outputs/fused_20260627_192040/best_model.pt)",
+      "Bash(KMP_DUPLICATE_LIB_OK=TRUE /c/Users/Jimmy/.conda/envs/jump_analyze/python.exe scripts/analyze_results.py --baseline outputs/baseline_20260627_184453/best_model.pt --soft_prior outputs/soft_prior_20260627_191634/best_model.pt --gate outputs/adaptive_gate_20260627_191638/best_model.pt --fused outputs/fused_20260627_192040/best_model.pt)"
+    ]
+  }
+}

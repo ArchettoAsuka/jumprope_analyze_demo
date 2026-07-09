@@ -1,0 +1,88 @@
+# ============================================================
+# 阶段一: 无先验基线模型配置
+# ============================================================
+# 模型 = BaseEncoder + MultiTaskRegressor
+# 纯数据驱动，不引入额外生理知识或特征选择机制。
+
+# ---- 数据 ----
+data:
+  processed_dir: "data/processed"
+  metadata_path: "data/processed/metadata.csv"
+  splits_dir: "data/splits"
+  target_frames: 1800
+  num_joints: 22
+  in_channels: 3
+  tasks:
+    - "肺活量"
+    - "50米跑"
+    - "立定跳远"
+    - "坐位体前屈"
+    - "800米跑"
+    - "1000米跑"
+    - "仰卧起坐"
+    - "引体向上"
+  normalize_labels: true
+
+# ---- 数据增强 (仅训练时) ----
+augmentation:
+  rotation_deg: 10       # 绕Y轴随机旋转角度
+  scale_range: [0.9, 1.1] # 随机缩放范围
+  time_mask_max: 50      # 时间掩码最大长度 (帧)   0=关闭
+  joint_mask_prob: 0.05  # 随机关节掩码概率
+  noise_std: 0.01        # 高斯噪声标准差
+
+# ---- 模型 ----
+model:
+  encoder:
+    in_channels: 3
+    embed_dim: 64          # 内部特征维度 (降低以提高效率)
+    latent_dim: 256        # 输出隐向量维度
+    temporal_stride: 6     # 时间下采样步长 (1800→300)
+    num_temporal_layers: 3 # TCN 层数
+    num_spatial_layers: 2  # GCN 层数
+    temporal_kernel_size: 5
+    dropout: 0.1
+
+  regressor:
+    latent_dim: 256
+    hidden_dim: 256        # 降低 regressor 宽度
+    num_shared_layers: 2   # 共享全连接层数
+    use_uncertainty: false  # 同方差不确定性加权
+    dropout: 0.1
+
+# ---- 训练 ----
+training:
+  epochs: 100
+  batch_size: 16            # 增大 batch (显存占用大幅降低)
+  lr: 0.0003                # 学习率 (AdamW)
+  weight_decay: 0.01
+  grad_clip: 1.0
+  use_amp: false            # AMP 可能引入 overhead，关掉更稳定
+  early_stop_patience: 20
+  log_interval: 1           # 每个 batch 都打印 (小数据集)
+  save_freq: 10
+  num_workers: 2            # 多进程数据加载
+
+  # 学习率调度
+  lr_schedule:
+    warmup_epochs: 3        # 减少 warmup (适配更快收敛)
+    warmup_start_factor: 0.1
+    min_lr: 1.0e-6
+
+  # 任务损失权重 (可选，默认等权)
+  # task_weights:
+  #   肺活量: 1.0
+  #   50米跑: 1.0
+  #   立定跳远: 1.0
+  #   坐位体前屈: 1.0
+  #   800米跑: 1.0
+  #   1000米跑: 1.0
+  #   仰卧起坐: 1.0
+  #   引体向上: 1.0
+
+# ---- 实验管理 ----
+experiment:
+  name: "baseline"
+  seed: 42
+  output_dir: "outputs/baseline"
+  notes: "阶段一基线模型: BaseEncoder + MultiTaskRegressor, 无先验约束"

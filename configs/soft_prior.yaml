@@ -1,0 +1,92 @@
+# ============================================================
+# 阶段二: 软先验模型配置
+# ============================================================
+# 在基线模型基础上引入生理知识约束：
+#   1. 隐向量解耦 (耐力/爆发力/协调)
+#   2. 辅助任务伪标签 (频率衰减/起跳高度/协调度)
+#   3. 指标相关性正则 (惩罚违反生理常识的预测)
+#   4. 群体分布先验 (约束预测分布)
+
+# ---- 数据 ----
+data:
+  processed_dir: "data/processed"
+  metadata_path: "data/processed/metadata.csv"
+  splits_dir: "data/splits"
+  target_frames: 1800
+  num_joints: 22
+  in_channels: 3
+  tasks:
+    - "肺活量"
+    - "50米跑"
+    - "立定跳远"
+    - "坐位体前屈"
+    - "800米跑"
+    - "1000米跑"
+    - "仰卧起坐"
+    - "引体向上"
+  normalize_labels: true
+
+# ---- 数据增强 ----
+augmentation:
+  rotation_deg: 10
+  scale_range: [0.9, 1.1]
+  time_mask_max: 50
+  joint_mask_prob: 0.05
+  noise_std: 0.01
+
+# ---- 模型 ----
+model:
+  encoder:
+    in_channels: 3
+    embed_dim: 64
+    latent_dim: 256
+    temporal_stride: 6
+    num_temporal_layers: 3
+    num_spatial_layers: 2
+    temporal_kernel_size: 5
+    dropout: 0.1
+
+  decoupling:
+    latent_dim: 256
+    sub_dims: [85, 85, 86]     # endurance, explosive, coord
+    hidden_dim: 64
+    dropout: 0.1
+
+  regressor:
+    latent_dim: 256
+    hidden_dim: 256
+    num_shared_layers: 2
+    use_uncertainty: false
+    dropout: 0.1
+
+# ---- 训练 ----
+training:
+  epochs: 100
+  batch_size: 16
+  lr: 0.0003
+  weight_decay: 0.01
+  grad_clip: 1.0
+  use_amp: false
+  early_stop_patience: 20
+  log_interval: 1
+  save_freq: 10
+  num_workers: 2
+
+  lr_schedule:
+    warmup_epochs: 3
+    warmup_start_factor: 0.1
+    min_lr: 1.0e-6
+
+  # 软先验损失权重 (用于消融实验)
+  soft_prior_weights:
+    main: 1.0        # 主任务 MSE
+    aux: 0.3         # 辅助任务 MSE (解耦引导)
+    corr: 0.1        # 相关性正则
+    prior: 0.05      # 分布先验正则
+
+# ---- 实验管理 ----
+experiment:
+  name: "soft_prior"
+  seed: 42
+  output_dir: "outputs/soft_prior"
+  notes: "阶段二软先验: DecouplingHead + 辅助任务 + 相关性正则 + 分布先验"
