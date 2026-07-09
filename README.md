@@ -123,8 +123,6 @@ python scripts/compare_results.py \
 
 输出: `outputs/analysis/` 下的 PNG 图表 + Markdown 表格 + JSON 数据。
 
-> ***⚠️ <font color=BB3300>注意: 当前测试集仅 6 人（4女2男），指标噪音极大（单样本可翻转 R 值正负）。1000m跑和引体向上仅 1 个男生测试样本。等后续几个月收集更多数据后，结论才有统计意义。代码基础设施已完备，新增数据只需重新跑 preprocess_data.py + 四个训练脚本。</font>***
-
 ## 四阶段研发路线
 
 | 阶段 | 模型 | 关键模块 | 说明 |
